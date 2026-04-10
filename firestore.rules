@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: email (string), role (string)
+    //
+    // Collection: employees
+    // Fields: employeeId (string), name (string), designation (string), 
+    //         department (string), basicSalary (number), grade (string), joinDate (string)
+    //
+    // Collection: salarySheets
+    // Fields: month (string), year (number), totalEmployees (number), 
+    //         totalAmount (number), status (string), createdAt (timestamp)
+    //
+    // Subcollection: salarySheets/{sheetId}/records
+    // Fields: employeeId (string), employeeName (string), basicSalary (number), 
+    //         workingDays (number), presentDays (number), otHours (number), 
+    //         otRate (number), bonus (number), allowance (number), 
+    //         otherDeductions (number), finalSalary (number)
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "stock.genix.official@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll(['employeeId', 'name', 'designation', 'department', 'basicSalary']) &&
+             data.name is string && data.name.size() < 200 &&
+             data.basicSalary is number && data.basicSalary >= 0;
+    }
+
+    function isValidSalarySheet(data) {
+      return data.keys().hasAll(['month', 'year', 'status']) &&
+             data.status in ['draft', 'locked'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAdmin();
+    }
+
+    match /employees/{employeeId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() && isValidEmployee(request.resource.data);
+    }
+
+    match /salarySheets/{sheetId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && isValidSalarySheet(request.resource.data);
+      allow update: if isAdmin() && isValidSalarySheet(request.resource.data);
+      allow delete: if isAdmin();
+
+      match /records/{recordId} {
+        allow read: if isAuthenticated();
+        allow write: if isAdmin();
+      }
+    }
+    
+    match /{path=**}/records/{recordId} {
+      allow read: if isAuthenticated();
+    }
+  }
+}

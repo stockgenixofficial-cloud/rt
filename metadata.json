@@ -1,0 +1,5 @@
+{
+  "name": "Salary Master",
+  "description": "A production-ready payroll management system for Bangladesh garments factories, featuring bulk import, auto-calculation, and payslip generation in Bangla.",
+  "requestFramePermissions": []
+}

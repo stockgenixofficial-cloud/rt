@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "Employee": {
+      "title": "Employee",
+      "description": "Details of a factory employee",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "description": "Auto-generated unique ID" },
+        "name": { "type": "string", "description": "Full name in Bangla" },
+        "designation": { "type": "string", "description": "Job title" },
+        "department": { "type": "string", "description": "Department name" },
+        "basicSalary": { "type": "number", "description": "Monthly basic salary" },
+        "grade": { "type": "string", "description": "Employee grade" },
+        "joinDate": { "type": "string", "format": "date", "description": "Date of joining" }
+      },
+      "required": ["employeeId", "name", "designation", "department", "basicSalary"]
+    },
+    "SalarySheet": {
+      "title": "Salary Sheet",
+      "description": "Monthly summary of payroll",
+      "type": "object",
+      "properties": {
+        "month": { "type": "string", "description": "Month name (e.g., January)" },
+        "year": { "type": "number", "description": "Year" },
+        "totalEmployees": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "locked"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["month", "year", "status"]
+    },
+    "SalaryRecord": {
+      "title": "Salary Record",
+      "description": "Individual salary details for an employee in a specific month",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "designation": { "type": "string" },
+        "department": { "type": "string" },
+        "basicSalary": { "type": "number" },
+        "workingDays": { "type": "number" },
+        "presentDays": { "type": "number" },
+        "absentDays": { "type": "number" },
+        "otHours": { "type": "number" },
+        "otRate": { "type": "number" },
+        "bonus": { "type": "number" },
+        "allowance": { "type": "number" },
+        "otherDeductions": { "type": "number" },
+        "finalSalary": { "type": "number" }
+      },
+      "required": ["employeeId", "finalSalary"]
+    }
+  },
+  "firestore": {
+    "/employees/{employeeId}": {
+      "schema": "Employee",
+      "description": "Collection of all employees"
+    },
+    "/salarySheets/{sheetId}": {
+      "schema": "SalarySheet",
+      "description": "Monthly payroll summaries"
+    },
+    "/salarySheets/{sheetId}/records/{recordId}": {
+      "schema": "SalaryRecord",
+      "description": "Individual records within a salary sheet"
+    },
+    "/users/{userId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string" },
+          "role": { "type": "string", "enum": ["admin"] }
+        }
+      },
+      "description": "Admin user profiles"
+    }
+  }
+}
